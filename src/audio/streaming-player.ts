@@ -45,14 +45,18 @@ function onPath(name: string): boolean {
       return false;
     }
   }
-  return (process.env.PATH ?? '').split(':').some((d) => {
-    try {
-      accessSync(join(d, name), constants.X_OK);
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const isWin = process.platform === 'win32';
+  const names = isWin ? [name, `${name}.exe`] : [name];
+  return (process.env.PATH ?? '').split(isWin ? ';' : ':').some((d) =>
+    names.some((n) => {
+      try {
+        accessSync(join(d, n), constants.X_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  );
 }
 
 /** Verify a binary actually runs (guards against e.g. a broken ffplay install). */

@@ -100,6 +100,11 @@ export class ClaudeClient {
     // so continuity survives even though the previous process was killed.
     if (this.sessionId) args.push('--resume', this.sessionId);
     if (this.options.extraArgs) args.push(...this.options.extraArgs);
+    // Extra Claude CLI flags via env, e.g.
+    // CLAUDE_VOICE_CLAUDE_ARGS="--dangerously-skip-permissions".
+    if (process.env.CLAUDE_VOICE_CLAUDE_ARGS) {
+      args.push(...process.env.CLAUDE_VOICE_CLAUDE_ARGS.split(' ').filter(Boolean));
+    }
     // Tool restriction goes last: `--tools` is variadic, so keeping it at the
     // end avoids it swallowing later flags. `[]` → `--tools ""` disables all
     // tools; a non-empty list restricts to exactly those.

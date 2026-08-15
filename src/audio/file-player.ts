@@ -28,15 +28,19 @@ function hasBinary(name: string): boolean {
       return false;
     }
   }
-  const dirs = (process.env.PATH ?? '').split(':');
-  return dirs.some((d) => {
-    try {
-      accessSync(join(d, name), constants.X_OK);
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const isWin = process.platform === 'win32';
+  const dirs = (process.env.PATH ?? '').split(isWin ? ';' : ':');
+  const names = isWin ? [name, `${name}.exe`] : [name];
+  return dirs.some((d) =>
+    names.some((n) => {
+      try {
+        accessSync(join(d, n), constants.X_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  );
 }
 
 /**
